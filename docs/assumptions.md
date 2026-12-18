@@ -28,13 +28,13 @@ The original input file will remain unchanged throughout the project.
 | VR02 | run_id | Must be unique across records. |
 | VR03 | stage | Must not be empty. |
 | VR04 | status | Must not be empty. |
-| VR05 | duration_seconds | Must contain a valid numeric value greater than or equal to zero. |
+| VR05 | duration_seconds | Must contain a valid integer greater than or equal to zero. |
 | VR06 | version | Must not be empty. |
 
 ## 4. Data Handling Decisions
 
 - `run_id` will be preserved as text.
-- `duration_seconds` represents seconds.
+- `duration_seconds` represents whole seconds and must be a non-negative integer.
 - Original field names and valid record values will be preserved.
 - Empty trailing CSV rows will not be treated as data records.
 - Invalid records will not be silently corrected.
