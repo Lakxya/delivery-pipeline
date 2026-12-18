@@ -3,4 +3,17 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.coveragecode README.mdcode README.md
+
+__pycache__/
+*.py[cod]
+
+.venv/
+venv/
+
+.pytest_cache/
 .coverage
+
+# Generated validation outputs
+data/output/
+data/test-output/
