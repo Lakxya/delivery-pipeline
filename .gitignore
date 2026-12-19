@@ -17,3 +17,6 @@ venv/
 # Generated validation outputs
 data/output/
 data/test-output/
+
+# Ruff cache
+.ruff_cache/

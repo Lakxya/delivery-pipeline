@@ -1,6 +1,6 @@
 # Delivery Pipeline
 
-A simulated DevOps delivery pipeline project demonstrating Git-based collaboration, CSV data validation, automated CI checks, and a controlled release workflow.
+A simulated DevOps delivery pipeline project demonstrating Git-based collaboration, CSV data validation, automated quality checks, and a controlled release workflow.
 
 This project was created as part of a DevOps internship task to demonstrate how changes can be developed, validated, and integrated through a structured repository workflow.
 
@@ -9,7 +9,8 @@ This project was created as part of a DevOps internship task to demonstrate how 
 - Set up a Git repository with a structured branch workflow.
 - Preserve the original practice dataset.
 - Implement CSV validation using Python.
-- Automate validation checks using GitHub Actions.
+- Add automated linting and testing checks.
+- Run quality checks through GitHub Actions.
 - Demonstrate a pull-request-based integration workflow.
 - Document assumptions, test scenarios, and validation results.
 
@@ -19,9 +20,11 @@ This project was created as part of a DevOps internship task to demonstrate how 
 |---|---|
 | Git | Version control and branch management |
 | GitHub | Repository hosting and pull requests |
-| Python 3.12 | CSV validation |
-| GitHub Actions | Automated CI checks |
-| CSV | Input data and test cases |
+| Python 3.12+ | CSV validation and automated tests |
+| Ruff | Python linting |
+| Pytest | Automated testing |
+| GitHub Actions | CI automation |
+| CSV | Input data and validation results |
 
 ## Repository Structure
 
@@ -43,18 +46,22 @@ delivery-pipeline/
 │       └── negative-duration.csv
 │
 ├── docs/
-│   └── assumptions.md
-│
-├── evidence/
+│   ├── assumptions.md
+│   └── validation-results.csv
 │
 ├── scripts/
 │   └── validate.py
 │
+├── tests/
+│   └── test_validate.py
+│
 ├── .gitignore
+├── pyproject.toml
+├── requirements-dev.txt
 └── README.md
 ```
 
-Generated validation outputs are written locally and are excluded from Git.
+Generated validation outputs and temporary test files are excluded from Git.
 
 ## Getting Started
 
@@ -71,11 +78,11 @@ git clone https://github.com/Lakxya/delivery-pipeline.git
 cd delivery-pipeline
 ```
 
-No third-party Python packages are required. The validation script uses Python's standard library.
+### Run the CSV Validator
 
-### Run Validation
+The validator uses Python's standard library, so no third-party packages are needed for basic validation.
 
-Run the validator against the supplied practice dataset:
+Run it against the supplied practice dataset:
 
 ```bash
 python scripts/validate.py
@@ -117,6 +124,67 @@ Invalid records are rejected rather than silently modified. The original input f
 
 For more details, see [`docs/assumptions.md`](docs/assumptions.md).
 
+## Development Setup
+
+Task 2 introduces Ruff and Pytest for automated quality checks.
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+On Git Bash:
+
+```bash
+source .venv/Scripts/activate
+```
+
+On Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Install the development dependencies:
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+The development dependencies are separate from the CSV validator's runtime requirements.
+
+## Linting
+
+Ruff is used to check Python code for common errors, style issues, and import organization.
+
+Run:
+
+```bash
+ruff check .
+```
+
+The Ruff configuration is maintained in `pyproject.toml`.
+
+## Automated Tests
+
+Pytest is used to test the CSV validator with different input scenarios.
+
+Run all tests:
+
+```bash
+pytest -v
+```
+
+The automated tests cover:
+
+- Normal practice dataset.
+- Empty input file.
+- Negative duration constraint violation.
+- Missing input file.
+
+Temporary files are used for test scenarios where required, so the original practice dataset remains unchanged.
+
 ## Automated CI Workflow
 
 The GitHub Actions workflow is defined in:
@@ -125,27 +193,34 @@ The GitHub Actions workflow is defined in:
 
 It runs on pushes to branches and pull requests targeting `main`.
 
-The workflow performs:
+The workflow performs the following steps:
 
-1. Python environment setup.
-2. Python syntax validation.
-3. Normal input validation.
-4. Empty input validation.
-5. Negative duration validation.
+1. Checks out the repository.
+2. Sets up Python 3.12.
+3. Installs development dependencies.
+4. Runs Ruff lint checks.
+5. Runs the Pytest test suite.
 
-The workflow checks both successful and expected failure cases. For example, an invalid input should be rejected by the validator, and the CI test should pass when that rejection happens as expected.
+Both quality gates must pass for the workflow to succeed.
+
+A test for invalid input is considered successful when the validator rejects that input as expected and the test assertions confirm the correct behaviour.
 
 ## Validation Results
 
-The following scenarios were executed and verified:
+The following scenarios were tested locally:
 
-| Test ID | Scenario | Observed Result |
+| Test ID | Scenario | Expected Behaviour |
 |---|---|---|
-| T01 | Normal practice dataset | 24 valid records, 0 rejected |
-| T02 | Empty input file | Validation stopped with an empty-file error |
-| T03 | Negative duration | 1 invalid record rejected |
+| T01 | Normal practice dataset | 24 valid records and 0 rejected records |
+| T02 | Empty input | Input rejected with an empty-file error |
+| T03 | Negative duration | Invalid record rejected with the appropriate reason |
+| T04 | Missing input | Input rejected with a file-not-found error |
 
-The CI workflow also completed successfully for these test scenarios.
+The local automated test run completed with **4 passed**.
+
+The detailed expected results, observed results, and test evidence are recorded in [`docs/validation-results.csv`](docs/validation-results.csv).
+
+GitHub Actions results should be checked separately after the updated workflow is pushed.
 
 ## Git Workflow
 
@@ -166,11 +241,12 @@ The repository uses the following development approach:
 - Invalid records are not automatically corrected.
 - The supplied data dictionary does not define exhaustive allowed values for `stage` or `status`.
 - No maximum duration or strict version format has been introduced because these constraints were not specified.
+- The tests use sample data and do not connect to production infrastructure.
 
 Additional decisions are documented in [`docs/assumptions.md`](docs/assumptions.md).
 
 ## Project Scope
 
-This project demonstrates a basic repository-based delivery workflow with automated data validation.
+This project demonstrates a basic repository-based delivery workflow with CSV validation, automated testing, linting, and CI integration.
 
 It is a simulated practice environment and does not connect to production infrastructure or real delivery systems.
