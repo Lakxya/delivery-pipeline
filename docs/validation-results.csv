@@ -1,0 +1,5 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input,"24 valid records and 0 rejected records","Automated test confirmed return code 0, 24 valid records, and 0 rejected records",PASS,"pytest -v: test_normal_dataset PASSED"
+T02,Empty input,"Input rejected with an empty-file error","Automated test confirmed return code 1 and the empty-file error message",PASS,"pytest -v: test_empty_input PASSED"
+T03,Constraint violation,"Negative duration rejected and recorded in rejected output","Automated test confirmed return code 1 and duration_seconds cannot be negative in rejected output",PASS,"pytest -v: test_negative_duration PASSED"
+T04,Missing input,"Input rejected with a file-not-found error","Automated test confirmed return code 1 and the file-not-found error message",PASS,"pytest -v: test_missing_input PASSED"
